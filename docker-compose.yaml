@@ -1,0 +1,29 @@
+services:
+  telegram-bot-postgres:
+    image: postgres:19.0-bookworm
+    container_name: telegram-bot-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - ./out/pgdata:/var/lib/postgresql
+    restart: always
+
+  telegram-bot-migrate:
+    image: migrate/migrate:v4.20.1
+    profiles: ["tools"]
+    volumes:
+      - ./migrations:/migrations
+
+  port-forwarder:
+    image: alpine/socat:1.8.1.3
+    container_name: telegram-bot-postgres-port-forwarder
+    command:
+      - "tcp-listen:5432,fork,reuseaddr"
+      - "tcp-connect:telegram-bot-postgres:5432"
+    ports:
+      - "127.0.0.1:5432:5432"
+    depends_on:
+      - telegram-bot-postgres
+    restart: always
