@@ -37,3 +37,17 @@ migrate-create:
 migrate-up:
 
 migrate-down:
+
+logs-cleanup:
+	@read -p "Do you want to delete all logs files? This will delete all logs! [y/N]: " ans; \
+	if [ "$$ans" = "y" ]; then \
+		rm -rf ${PROJECT_ROOT}/logs && \
+		echo "Logs files successfully cleaned"; \
+	else \
+		echo "Clean logs files canceled"; \
+	fi
+
+run:
+	@export LOGGER_FOLDER="${PROJECT_ROOT}/logs" && \
+	go mod tidy && \
+	go run cmd/bot/main.go
